@@ -13,6 +13,13 @@ const manifest = JSON.parse(readFileSync(new URL('./server.json', import.meta.ur
 const verdictsData = JSON.parse(readFileSync(new URL('./data.json', import.meta.url), 'utf8'));
 const historyData = JSON.parse(readFileSync(new URL('./index-history.json', import.meta.url), 'utf8'));
 
+const READONLY_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
 const TOOLS = [
   {
     name: 'get_thesis_tracker',
@@ -22,6 +29,11 @@ const TOOLS = [
       properties: {
         limit: { type: 'number', description: 'Optional max recent history rows to return (default 30).' },
       },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Get AGI-2027 Thesis Tracker',
+      ...READONLY_ANNOTATIONS,
     },
   },
   {
@@ -32,6 +44,11 @@ const TOOLS = [
       properties: {
         id: { type: 'string', description: 'Optional prediction id filter (e.g., knowledge-work).' },
       },
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Get Graded AGI Predictions',
+      ...READONLY_ANNOTATIONS,
     },
   },
   {
@@ -44,6 +61,11 @@ const TOOLS = [
         content: { type: 'string', description: 'Text content to inspect locally.' },
       },
       required: ['filename', 'content'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Audit Agent Skill or MCP Manifest (SkillShield)',
+      ...READONLY_ANNOTATIONS,
     },
   },
 ];
@@ -83,7 +105,8 @@ rl.on('line', async (line) => {
     });
   }
   if (method?.startsWith('notifications/') || method === 'initialized') return;
-  if (method === 'ping') return isNotification ? undefined : reply(id, {});
+  if (method === 'ping' || method === 'logging/setLevel') return isNotification ? undefined : reply(id, {});
+  if (method === 'completion/complete') return reply(id, { completion: { values: [], total: 0, hasMore: false } });
   if (method === 'resources/list') return reply(id, { resources: [] });
   if (method === 'resources/templates/list') return reply(id, { resourceTemplates: [] });
   if (method === 'prompts/list') return reply(id, { prompts: [] });
