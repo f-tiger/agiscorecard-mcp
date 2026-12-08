@@ -1,10 +1,12 @@
-# The AGI Scorecard — MCP server & dataset
+# The AGI Scorecard & SkillShield — Agent Skills, MCP Server & Dataset
+
+[![Glama MCP](https://glama.ai/mcp/servers/f-tiger/agiscorecard-mcp/badges/score.svg)](https://glama.ai/mcp/servers/f-tiger/agiscorecard-mcp)
 
 Every prediction in Leopold Aschenbrenner's *Situational Awareness* (June 2024), graded
 against reality with **pre-registered flip conditions**, plus one auditable 0–100 score
-for the whole 2027 bet. Listed in the official
+for the whole 2027 bet — paired with **SkillShield**, our zero-upload static supply-chain auditor for third-party `SKILL.md` and `.mcp.json` manifests. Listed in the official
 [MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=agiscorecard)
-as `com.agiscorecard/agi-scorecard`.
+as `com.agiscorecard/agi-scorecard` and `io.github.f-tiger/agent-skill-audit`.
 
 **Thesis Tracker: <!-- score -->62.5<!-- /score -->/100** · verdicts as of <!-- asof -->2026-09-06<!-- /asof -->
 
@@ -12,17 +14,28 @@ This repository is a **mirror**. The single source of truth is
 [agiscorecard.com](https://agiscorecard.com). `sync.mjs` rebuilds the dataset tables
 from the live source every day; the integration notes and related resources below are curated.
 
+## Install Agent Skills (Claude Code / Cursor / Codex)
+
+```bash
+# Pre-install static supply-chain auditor for SKILL.md, .mcp.json & .gitmodules:
+npx skills add f-tiger/agiscorecard-mcp --skill skillshield
+
+# Auditable AGI-2027 prediction tracker & 13F AI infrastructure ledger:
+npx skills add f-tiger/agiscorecard-mcp --skill agi-scorecard
+```
+
 ## MCP server (connect an agent directly)
 
 ```
 claude mcp add --transport http agiscorecard https://agiscorecard.com/mcp
+claude mcp add --transport http skillshield https://agiscorecard.com/api/skillshield/mcp
 ```
 
 ```json
 { "mcpServers": { "agiscorecard": { "type": "http", "url": "https://agiscorecard.com/mcp" } } }
 ```
 
-No auth, no install, streamable HTTP. Setup notes: <https://agiscorecard.com/for-agents>
+No auth, no install, streamable HTTP (offline stdio / Docker mode also included via `node mcp-stdio.mjs`). Setup notes: <https://agiscorecard.com/for-agents> · SkillShield Workbench: <https://agiscorecard.com/skillshield>
 
 **8 tools**
 

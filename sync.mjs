@@ -4,8 +4,17 @@
 import { writeFileSync, readFileSync } from 'node:fs';
 
 const base = 'https://agiscorecard.com';
-const data = await (await fetch(base + '/data.json')).json();
-const history = await (await fetch(base + '/index-history.json')).json();
+const SYNC_HEADERS = {
+  'user-agent': 'FleetAnalyticsProbe/1.0 (+https://github.com/f-tiger/agiscorecard-mcp)',
+  accept: 'application/json',
+};
+async function fetchJson(url) {
+  const res = await fetch(url, { headers: SYNC_HEADERS });
+  if (!res.ok) throw new Error(`${url} -> HTTP ${res.status}`);
+  return res.json();
+}
+const data = await fetchJson(base + '/data.json');
+const history = await fetchJson(base + '/index-history.json');
 
 writeFileSync('data.json', JSON.stringify(data, null, 2) + '\n');
 writeFileSync('index-history.json', JSON.stringify(history, null, 2) + '\n');

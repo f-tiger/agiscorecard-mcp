@@ -1,0 +1,22 @@
+{
+  "name": "agiscorecard-mcp",
+  "version": "1.0.0",
+  "description": "The AGI Scorecard & SkillShield Agent Skills and zero-dependency MCP server from agiscorecard.com.",
+  "type": "module",
+  "bin": {
+    "agiscorecard-mcp": "./mcp-stdio.mjs"
+  },
+  "scripts": {
+    "start": "node mcp-stdio.mjs",
+    "sync": "node sync.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "CC-BY-4.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/f-tiger/agiscorecard-mcp.git"
+  },
+  "homepage": "https://agiscorecard.com/for-agents"
+}
