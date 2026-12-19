@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-18T02:36Z",
+  "checked": "2026-12-19T02:29Z",
   "servers": [
     {
       "name": "verified-ai-free-tiers",
@@ -7,7 +7,7 @@
       "url": "https://glama.ai/mcp/servers/f-tiger/verified-ai-free-tiers/badges/score.svg",
       "http": 200,
       "scored": true,
-      "bytes": 3973
+      "bytes": 3960
     },
     {
       "name": "agiscorecard-mcp",
