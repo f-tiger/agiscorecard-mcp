@@ -58,6 +58,44 @@ test('mcp-stdio.mjs serves initialize (1.0.1), tools/list, and tools/call over J
   assert.equal(lines[4].result.isError, false);
 });
 
+test('P2-R2-04: mcp-stdio.mjs survives malformed JSON-RPC messages (null, [], numeric method, arguments: null) without crashing', () => {
+  const rawLines = [
+    'null',
+    '[]',
+    '{"jsonrpc":"2.0","id":1,"method":123}',
+    '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_thesis_tracker","arguments":null}}',
+    '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"get_verdicts","arguments":null}}',
+    '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"audit_skill_manifest","arguments":null}}',
+    '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":null}',
+    '{"jsonrpc":"2.0","id":6,"method":"ping"}',
+  ];
+  const proc = spawnSync(process.execPath, [join(ROOT, 'mcp-stdio.mjs')], {
+    input: rawLines.join('\n') + '\n',
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  assert.equal(proc.status, 0, proc.stderr);
+  const lines = proc.stdout.trim().split('\n').map((l) => JSON.parse(l));
+  assert.equal(lines.length, 8);
+
+  assert.equal(lines[0].id, null);
+  assert.equal(lines[0].error.code, -32600);
+  assert.equal(lines[1].id, null);
+  assert.equal(lines[1].error.code, -32600);
+  assert.equal(lines[2].id, 1);
+  assert.equal(lines[2].error.code, -32600);
+  assert.equal(lines[3].id, 2);
+  assert.equal(lines[3].result.isError, false);
+  assert.equal(lines[4].id, 3);
+  assert.equal(lines[4].result.isError, false);
+  assert.equal(lines[5].id, 4);
+  assert.equal(lines[5].result.isError, false);
+  assert.equal(lines[6].id, 5);
+  assert.equal(lines[6].error.code, -32602);
+  assert.equal(lines[7].id, 6);
+  assert.deepEqual(lines[7].result, {});
+});
+
 test('templates/n8n/agi-milestone-watcher.json is valid n8n workflow JSON with live endpoints and zero secrets', () => {
   const raw = readFileSync(join(ROOT, 'templates/n8n/agi-milestone-watcher.json'), 'utf8');
   const wf = JSON.parse(raw);

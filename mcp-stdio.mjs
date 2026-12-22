@@ -82,18 +82,17 @@ function fail(id, code, message) {
   send({ jsonrpc: '2.0', id, error: { code, message } });
 }
 
-const rl = createInterface({ input: process.stdin });
-rl.on('line', async (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-  let msg;
-  try {
-    msg = JSON.parse(trimmed);
-  } catch {
-    return fail(null, -32700, 'Parse error');
+async function handleMessage(msg) {
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+    return fail(null, -32600, 'Invalid Request');
   }
   const { id, method, params } = msg;
+  const responseId = typeof id === 'string' || typeof id === 'number' ? id : null;
+  if (typeof method !== 'string' || !method) {
+    return fail(responseId, -32600, 'Invalid Request');
+  }
   const isNotification = id === undefined || id === null;
+  const safeParams = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
 
   if (method === 'initialize') {
     return reply(id, {
@@ -104,7 +103,7 @@ rl.on('line', async (line) => {
         'Offline AGI Scorecard verdicts, Thesis Tracker history, and SkillShield static manifest auditor. Live 9-tool server: https://agiscorecard.com/mcp',
     });
   }
-  if (method?.startsWith('notifications/') || method === 'initialized') return;
+  if (method.startsWith('notifications/') || method === 'initialized') return;
   if (method === 'ping' || method === 'logging/setLevel') return isNotification ? undefined : reply(id, {});
   if (method === 'completion/complete') return reply(id, { completion: { values: [], total: 0, hasMore: false } });
   if (method === 'resources/list') return reply(id, { resources: [] });
@@ -112,10 +111,13 @@ rl.on('line', async (line) => {
   if (method === 'prompts/list') return reply(id, { prompts: [] });
   if (method === 'tools/list') return reply(id, { tools: TOOLS });
   if (method === 'tools/call') {
-    const name = params?.name;
-    const args = params?.arguments || {};
+    const name = safeParams.name;
+    const safeArgs =
+      safeParams.arguments && typeof safeParams.arguments === 'object' && !Array.isArray(safeParams.arguments)
+        ? safeParams.arguments
+        : {};
     if (name === 'get_thesis_tracker') {
-      const limit = Math.max(1, Math.min(365, Number(args.limit) || 30));
+      const limit = Math.max(1, Math.min(365, Number(safeArgs.limit) || 30));
       const latest = historyData[historyData.length - 1] || null;
       return reply(id, {
         isError: false,
@@ -132,7 +134,7 @@ rl.on('line', async (line) => {
       });
     }
     if (name === 'get_verdicts') {
-      const filterId = String(args.id || '').trim().toLowerCase();
+      const filterId = String(safeArgs.id || '').trim().toLowerCase();
       const predictions = filterId
         ? verdictsData.predictions.filter((p) => String(p.id || '').toLowerCase() === filterId)
         : verdictsData.predictions;
@@ -142,7 +144,7 @@ rl.on('line', async (line) => {
       });
     }
     if (name === 'audit_skill_manifest') {
-      const report = await auditWorkspace([{ name: String(args.filename || 'SKILL.md'), content: String(args.content || '') }]);
+      const report = await auditWorkspace([{ name: String(safeArgs.filename || 'SKILL.md'), content: String(safeArgs.content || '') }]);
       return reply(id, {
         isError: false,
         content: [{ type: 'text', text: JSON.stringify(report, null, 2) }],
@@ -151,4 +153,28 @@ rl.on('line', async (line) => {
     return fail(id, -32602, `Unknown tool: ${name}`);
   }
   if (!isNotification) fail(id, -32601, `Method not found: ${method}`);
+}
+
+const rl = createInterface({ input: process.stdin });
+let lineQueue = Promise.resolve();
+rl.on('line', (line) => {
+  lineQueue = lineQueue.then(async () => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    let msg;
+    try {
+      msg = JSON.parse(trimmed);
+    } catch {
+      return fail(null, -32700, 'Parse error');
+    }
+    try {
+      await handleMessage(msg);
+    } catch (err) {
+      const errId =
+        msg && typeof msg === 'object' && !Array.isArray(msg) && (typeof msg.id === 'string' || typeof msg.id === 'number')
+          ? msg.id
+          : null;
+      fail(errId, -32603, err instanceof Error ? err.message : 'Internal error');
+    }
+  });
 });
