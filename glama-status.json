@@ -1,5 +1,5 @@
 {
-  "checked": "2026-12-21T02:29Z",
+  "checked": "2026-12-22T04:04Z",
   "servers": [
     {
       "name": "verified-ai-free-tiers",
@@ -7,7 +7,7 @@
       "url": "https://glama.ai/mcp/servers/f-tiger/verified-ai-free-tiers/badges/score.svg",
       "http": 200,
       "scored": true,
-      "bytes": 3960
+      "bytes": 3988
     },
     {
       "name": "agiscorecard-mcp",
@@ -15,7 +15,7 @@
       "url": "https://glama.ai/mcp/servers/f-tiger/agiscorecard-mcp/badges/score.svg",
       "http": 200,
       "scored": true,
-      "bytes": 3944
+      "bytes": 3972
     },
     {
       "name": "getecoback-mcp",
@@ -23,7 +23,7 @@
       "url": "https://glama.ai/mcp/servers/f-tiger/getecoback-mcp/badges/score.svg",
       "http": 200,
       "scored": true,
-      "bytes": 3963
+      "bytes": 3976
     }
   ]
 }
