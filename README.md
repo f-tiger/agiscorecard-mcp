@@ -111,7 +111,7 @@ if its tool list was cached before this addition.
 |---|---|
 | [`data.json`](data.json) | The verdicts dataset (mirror of <https://agiscorecard.com/data.json>) |
 | [`index-history.json`](index-history.json) | Every Thesis Tracker reading ever recorded |
-| [`server.json`](server.json) | MCP Registry manifest (`v1.0.1`) |
+| [`server.json`](server.json) | MCP Registry manifest (`v1.0.2`) |
 | [`templates/n8n/agi-milestone-watcher.json`](templates/n8n/agi-milestone-watcher.json) | Ready-to-import `n8n` workflow polling `/data.json` & `/agi-consensus.json` for verdict flips and consensus shifts |
 
 Also served live: [`/llms.txt`](https://agiscorecard.com/llms.txt) ·

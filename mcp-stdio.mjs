@@ -98,7 +98,7 @@ async function handleMessage(msg) {
     return reply(id, {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {}, resources: {} },
-      serverInfo: { name: 'agi-scorecard', version: manifest.version || '1.0.1' },
+      serverInfo: { name: 'agi-scorecard', version: manifest.version || '1.0.2' },
       instructions:
         'Offline AGI Scorecard verdicts, Thesis Tracker history, and SkillShield static manifest auditor. Live 9-tool server: https://agiscorecard.com/mcp',
     });

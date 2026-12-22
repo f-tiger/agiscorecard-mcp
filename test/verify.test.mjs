@@ -17,17 +17,17 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
-test('server.json and package.json versions match 1.0.1 and point to live MCP remote', () => {
+test('server.json and package.json versions match 1.0.2 and point to live MCP remote', () => {
   const server = JSON.parse(readFileSync(join(ROOT, 'server.json'), 'utf8'));
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
   assert.equal(server.name, 'com.agiscorecard/agi-scorecard');
-  assert.equal(server.version, '1.0.1');
-  assert.equal(pkg.version, '1.0.1');
+  assert.equal(server.version, '1.0.2');
+  assert.equal(pkg.version, '1.0.2');
   assert.equal(server.remotes?.[0]?.url, 'https://agiscorecard.com/mcp');
   assert.equal(server.repository?.url, 'https://github.com/f-tiger/agiscorecard-mcp');
 });
 
-test('mcp-stdio.mjs serves initialize (1.0.1), tools/list, and tools/call over JSON-RPC stdio', () => {
+test('mcp-stdio.mjs serves initialize (1.0.2), tools/list, and tools/call over JSON-RPC stdio', () => {
   const requests = [
     { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } },
     { jsonrpc: '2.0', id: 2, method: 'tools/list', params: {} },
@@ -48,7 +48,7 @@ test('mcp-stdio.mjs serves initialize (1.0.1), tools/list, and tools/call over J
   assert.equal(proc.status, 0, proc.stderr);
   const lines = proc.stdout.trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(lines.length, 5);
-  assert.equal(lines[0].result.serverInfo.version, '1.0.1');
+  assert.equal(lines[0].result.serverInfo.version, '1.0.2');
   assert.equal(lines[1].result.tools.length, 3);
   const tracker = JSON.parse(lines[2].result.content[0].text);
   assert.equal(tracker.source, 'https://agiscorecard.com');

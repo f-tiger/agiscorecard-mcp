@@ -1,6 +1,6 @@
 {
   "name": "agiscorecard-mcp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "The AGI Scorecard & SkillShield Agent Skills and zero-dependency MCP server from agiscorecard.com.",
   "type": "module",
   "bin": {
