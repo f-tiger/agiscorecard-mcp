@@ -99,9 +99,9 @@ rl.on('line', async (line) => {
     return reply(id, {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: { tools: {}, resources: {} },
-      serverInfo: { name: 'agi-scorecard', version: manifest.version || '1.0.0' },
+      serverInfo: { name: 'agi-scorecard', version: manifest.version || '1.0.1' },
       instructions:
-        'Offline AGI Scorecard verdicts, Thesis Tracker history, and SkillShield static manifest auditor. Live 8-tool server: https://agiscorecard.com/mcp',
+        'Offline AGI Scorecard verdicts, Thesis Tracker history, and SkillShield static manifest auditor. Live 9-tool server: https://agiscorecard.com/mcp',
     });
   }
   if (method?.startsWith('notifications/') || method === 'initialized') return;

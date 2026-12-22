@@ -1,0 +1,239 @@
+{
+  "name": "AGI Scorecard — Daily Milestone & Consensus Watcher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 13,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "agi-trigger-schedule",
+      "name": "Daily Schedule (13:00 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://agiscorecard.com/data.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "agi-fetch-verdicts",
+      "name": "Fetch AGI Verdicts (/data.json)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://agiscorecard.com/agi-consensus.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "agi-fetch-consensus",
+      "name": "Fetch AGI Consensus (/agi-consensus.json)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "agi-merge-feeds",
+      "name": "Merge Verdicts & Consensus",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const verdictsPayload = $('Fetch AGI Verdicts (/data.json)').first().json || {};\nconst consensusPayload = $('Fetch AGI Consensus (/agi-consensus.json)').first().json || {};\n\nconst predictions = Array.isArray(verdictsPayload.predictions) ? verdictsPayload.predictions : [];\nconst summary = verdictsPayload.summary || {};\nconst table = Array.isArray(consensusPayload.table) ? consensusPayload.table : [];\nconst row2027 = table.find((r) => String(r.before || '').startsWith('2027')) || table[0] || {};\nconst row2030 = table.find((r) => String(r.before || '').startsWith('2030')) || {};\n\nconst staticData = $getWorkflowStaticData('global');\nconst fingerprint = JSON.stringify({\n  dateModified: verdictsPayload.dateModified || '',\n  verdicts: predictions.map((p) => `${p.id}:${p.verdict}`),\n  boardSha: consensusPayload.board_sha256 || '',\n});\nconst changed = staticData.lastFingerprint !== fingerprint;\nstaticData.lastFingerprint = fingerprint;\n\nconst verdictLines = predictions.map((p) => `- *${p.verdict}* — ${p.prediction} (${p.target}) | ${p.detail}`);\nconst fmtPct = (v) => (v != null && v !== '' && Number.isFinite(Number(v)) ? `${(Number(v) <= 1 ? Number(v) * 100 : Number(v)).toFixed(1)}%` : 'n/a');\nconst median2027 = fmtPct(row2027.median);\nconst median2030 = fmtPct(row2030.median);\n\nconst text = [\n  `AGI Scorecard Digest (as of ${verdictsPayload.dateModified || 'latest'})`,\n  `Summary: On track=${summary.on_track ?? 0}, Wrong=${summary.wrong ?? 0}, Open=${summary.open ?? 0}, Pending=${summary.pending ?? 0}`,\n  `Market Consensus Medians: Before 2027=${median2027} | Before 2030=${median2030}`,\n  '',\n  ...verdictLines,\n  '',\n  'Live Scorecard: https://agiscorecard.com/ | MCP: https://agiscorecard.com/mcp'\n].join('\\n');\n\nreturn [{ json: { changed, dateModified: verdictsPayload.dateModified || '', median2027, median2030, text } }];"
+      },
+      "id": "agi-diff-format",
+      "name": "Compute Delta & Format Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "agi-cond-changed",
+              "leftValue": "={{$json.changed}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "agi-if-changed",
+      "name": "Changed Since Last Run?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.ALERT_WEBHOOK_URL}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text }) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "agi-post-webhook",
+      "name": "Post Alert Webhook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1420,
+        280
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule (13:00 UTC)": {
+      "main": [
+        [
+          {
+            "node": "Fetch AGI Verdicts (/data.json)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch AGI Consensus (/agi-consensus.json)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AGI Verdicts (/data.json)": {
+      "main": [
+        [
+          {
+            "node": "Merge Verdicts & Consensus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch AGI Consensus (/agi-consensus.json)": {
+      "main": [
+        [
+          {
+            "node": "Merge Verdicts & Consensus",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge Verdicts & Consensus": {
+      "main": [
+        [
+          {
+            "node": "Compute Delta & Format Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Delta & Format Digest": {
+      "main": [
+        [
+          {
+            "node": "Changed Since Last Run?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Changed Since Last Run?": {
+      "main": [
+        [
+          {
+            "node": "Post Alert Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "source": "https://github.com/f-tiger/agiscorecard-mcp",
+    "license": "CC-BY-4.0"
+  }
+}

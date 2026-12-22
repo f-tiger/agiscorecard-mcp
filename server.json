@@ -2,8 +2,12 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.agiscorecard/agi-scorecard",
   "description": "8 graded AGI-2027 predictions, the 0-100 Thesis Tracker, and a public market-call ledger. Free.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "websiteUrl": "https://agiscorecard.com/for-agents",
+  "repository": {
+    "url": "https://github.com/f-tiger/agiscorecard-mcp",
+    "source": "github"
+  },
   "remotes": [
     {
       "type": "streamable-http",

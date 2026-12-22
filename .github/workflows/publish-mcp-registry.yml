@@ -1,0 +1,72 @@
+name: Validate & Publish MCP Registry Manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - server.json
+      - package.json
+      - mcp-stdio.mjs
+      - .github/workflows/publish-mcp-registry.yml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Set to true to publish server.json via HTTP domain auth (requires MCP_REGISTRY_HTTP_PRIVATE_KEY secret)"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate server.json, package.json & stdio smoke tests
+        run: npm test
+
+      - name: Validate server.json structure and semver
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const server = JSON.parse(fs.readFileSync("server.json", "utf8"));
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (!server.name || server.name !== "com.agiscorecard/agi-scorecard") {
+              throw new Error("Unexpected server.json name: " + server.name);
+            }
+            if (!/^\d+\.\d+\.\d+$/.test(server.version || "")) {
+              throw new Error("Invalid semver in server.json: " + server.version);
+            }
+            if (server.version !== pkg.version) {
+              throw new Error(`Version mismatch: server.json=${server.version} package.json=${pkg.version}`);
+            }
+            const remote = server.remotes?.[0]?.url;
+            if (remote !== "https://agiscorecard.com/mcp") {
+              throw new Error("Unexpected remote URL: " + remote);
+            }
+            console.log(`Validated ${server.name}@${server.version} -> ${remote}`);
+          '
+
+      - name: Publish to Official MCP Registry (HTTP Domain Auth)
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == 'true'
+        env:
+          MCP_REGISTRY_HTTP_PRIVATE_KEY: ${{ secrets.MCP_REGISTRY_HTTP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$MCP_REGISTRY_HTTP_PRIVATE_KEY" ]; then
+            echo "::notice::Skipping live MCP Registry publish because MCP_REGISTRY_HTTP_PRIVATE_KEY secret is not configured. Rotate https://agiscorecard.com/.well-known/mcp-registry-auth and configure the matching Ed25519 private key secret to publish com.agiscorecard/agi-scorecard."
+            exit 0
+          fi
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" -o /tmp/mcp-publisher.tar.gz
+          tar -xzf /tmp/mcp-publisher.tar.gz -C /tmp mcp-publisher
+          chmod +x /tmp/mcp-publisher
+          /tmp/mcp-publisher login http --domain agiscorecard.com --private-key "$MCP_REGISTRY_HTTP_PRIVATE_KEY"
+          /tmp/mcp-publisher publish server.json

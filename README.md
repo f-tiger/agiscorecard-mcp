@@ -37,7 +37,7 @@ claude mcp add --transport http skillshield https://agiscorecard.com/api/skillsh
 
 No auth, no install, streamable HTTP (offline stdio / Docker mode also included via `node mcp-stdio.mjs`). Setup notes: <https://agiscorecard.com/for-agents> · SkillShield Workbench: <https://agiscorecard.com/skillshield>
 
-**8 tools**
+**9 tools**
 
 | Tool | What it answers |
 |---|---|
@@ -49,6 +49,7 @@ No auth, no install, streamable HTTP (offline stdio / Docker mode also included 
 | `get_agi_consensus` | Dated public AGI market probabilities, cross-venue comparisons and resolution basis |
 | `get_claim_ledger` | Graded money-making claims and their published evidence; optional claimledger.json URL |
 | `search_site` | Search every page and tool across agiscorecard.com and its invest/compass sub-sites (English and 中文) |
+| `search_mcp_catalog` | Search verified MCP endpoints, live tool capabilities, and agent-discovery feeds across the AGI Scorecard ecosystem |
 
 ## Portfolio returns tool
 
@@ -110,11 +111,17 @@ if its tool list was cached before this addition.
 |---|---|
 | [`data.json`](data.json) | The verdicts dataset (mirror of <https://agiscorecard.com/data.json>) |
 | [`index-history.json`](index-history.json) | Every Thesis Tracker reading ever recorded |
-| [`server.json`](server.json) | MCP Registry manifest |
+| [`server.json`](server.json) | MCP Registry manifest (`v1.0.1`) |
+| [`templates/n8n/agi-milestone-watcher.json`](templates/n8n/agi-milestone-watcher.json) | Ready-to-import `n8n` workflow polling `/data.json` & `/agi-consensus.json` for verdict flips and consensus shifts |
 
 Also served live: [`/llms.txt`](https://agiscorecard.com/llms.txt) ·
 [`/data.json`](https://agiscorecard.com/data.json) ·
-[`/index-history.json`](https://agiscorecard.com/index-history.json)
+[`/index-history.json`](https://agiscorecard.com/index-history.json) ·
+[`/agi-consensus.json`](https://agiscorecard.com/agi-consensus.json)
+
+## Automated Milestone Alerts (`n8n`)
+
+Import [`templates/n8n/agi-milestone-watcher.json`](templates/n8n/agi-milestone-watcher.json) into `n8n` and set `ALERT_WEBHOOK_URL` (Slack, Discord, or custom webhook) to watch live AGI-2027 verdict changes (`https://agiscorecard.com/data.json`) and cross-venue prediction market consensus (`https://agiscorecard.com/agi-consensus.json`) with zero API keys required for the data endpoints.
 
 ## Related local review tools
 

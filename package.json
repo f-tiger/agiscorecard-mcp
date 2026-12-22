@@ -1,6 +1,6 @@
 {
   "name": "agiscorecard-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The AGI Scorecard & SkillShield Agent Skills and zero-dependency MCP server from agiscorecard.com.",
   "type": "module",
   "bin": {
@@ -8,7 +8,8 @@
   },
   "scripts": {
     "start": "node mcp-stdio.mjs",
-    "sync": "node sync.mjs"
+    "sync": "node sync.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=18"
