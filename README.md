@@ -9,16 +9,16 @@
 
 ```bash
 # Scan the current repo for hidden Trojan Bidi prompts, .env/SSH exfil & unpinned npx MCPs:
-npx -y --package=github:f-tiger/agiscorecard-mcp skillshield
+curl -fsSL https://agiscorecard.com/skillshield.mjs | node -
 
 # Also scan your local ~/.claude, ~/.cursor, ~/.codex, ~/.gemini & ~/.openclaw folders:
-npx -y --package=github:f-tiger/agiscorecard-mcp skillshield --home
+curl -fsSL https://agiscorecard.com/skillshield.mjs | node - --home
 
 # See a live red-alert detection on a synthetic Trojan SKILL.md (touches 0 local files):
-npx -y --package=github:f-tiger/agiscorecard-mcp skillshield --demo
+curl -fsSL https://agiscorecard.com/skillshield.mjs | node - --demo
 
 # Fail CI pull requests automatically when CRITICAL or HIGH supply-chain risks appear:
-npx -y --package=github:f-tiger/agiscorecard-mcp skillshield --ci
+curl -fsSL https://agiscorecard.com/skillshield.mjs | node - --ci
 ```
 
 | Threat Class | What slips past plain code review | Caught offline by SkillShield |
