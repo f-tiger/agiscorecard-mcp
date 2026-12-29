@@ -4,7 +4,8 @@
   "description": "The AGI Scorecard & SkillShield Agent Skills and zero-dependency MCP server from agiscorecard.com.",
   "type": "module",
   "bin": {
-    "agiscorecard-mcp": "./mcp-stdio.mjs"
+    "agiscorecard-mcp": "./mcp-stdio.mjs",
+    "skillshield": "./skillshield-cli.mjs"
   },
   "scripts": {
     "start": "node mcp-stdio.mjs",

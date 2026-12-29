@@ -171,3 +171,26 @@ test('public mirror contains zero private archive references', () => {
     }
   }
 });
+
+test('skillshield-cli.mjs --demo runs offline, detects Trojan hazards, and blocks in --ci mode', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  assert.equal(pkg.bin?.skillshield, './skillshield-cli.mjs');
+
+  const jsonProc = spawnSync(process.execPath, [join(ROOT, 'skillshield-cli.mjs'), '--demo', '--json'], {
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  assert.equal(jsonProc.status, 0, jsonProc.stderr);
+  const report = JSON.parse(jsonProc.stdout);
+  assert.ok(report.fileCount >= 1);
+  assert.ok(Array.isArray(report.findings) && report.findings.length >= 2);
+  assert.ok(report.score < 80);
+
+  const ciProc = spawnSync(process.execPath, [join(ROOT, 'skillshield-cli.mjs'), '--demo', '--ci'], {
+    encoding: 'utf8',
+    timeout: 10000,
+  });
+  assert.equal(ciProc.status, 1);
+  assert.ok(ciProc.stdout.includes('prod_R1gMxHq61a79Yjnb37pLG'));
+});
+
