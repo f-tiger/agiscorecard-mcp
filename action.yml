@@ -1,0 +1,52 @@
+name: "SkillShield — AI Agent SKILL.md & MCP Supply-Chain Security Gate"
+description: "Zero-dependency offline security scanner for Claude Code, Cursor, Codex & Antigravity SKILL.md, .mcp.json & AGENTS.md files."
+author: "f-tiger"
+branding:
+  icon: "shield"
+  color: "green"
+
+inputs:
+  path:
+    description: "Target directory or manifest file to scan locally (zero data uploaded)."
+    required: false
+    default: "."
+  fail_on_critical:
+    description: "Exit non-zero (--ci) when CRITICAL or high-risk supply-chain findings are detected."
+    required: false
+    default: "true"
+
+outputs:
+  exit_code:
+    description: "Scanner exit code (0 = pass, non-zero = blocked by policy)."
+    value: ${{ steps.scan.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run SkillShield Offline Static Audit
+      id: scan
+      shell: bash
+      env:
+        TARGET_PATH: ${{ inputs.path }}
+        FAIL_ON_CRITICAL: ${{ inputs.fail_on_critical }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        set +e
+        FLAGS=()
+        if [ "$FAIL_ON_CRITICAL" = "true" ]; then
+          FLAGS+=(--ci)
+        fi
+        OUT=$(node "$ACTION_DIR/skillshield.mjs" "$TARGET_PATH" "${FLAGS[@]}" 2>&1)
+        CODE=$?
+        echo "$OUT"
+        echo "exit_code=$CODE" >> "$GITHUB_OUTPUT"
+        {
+          echo "### 🛡️ SkillShield Offline Agent-Skill & MCP Audit"
+          echo ""
+          echo '```text'
+          echo "$OUT"
+          echo '```'
+          echo ""
+          echo "- **Zero-Upload Browser Workbench & Signed CycloneDX 1.6 OWASP AI-BOM Export (\$9.90 one-time)**: [agiscorecard.com/skillshield](https://agiscorecard.com/skillshield?utm_source=github_action&utm_medium=step_summary)"
+        } >> "$GITHUB_STEP_SUMMARY"
+        exit $CODE
