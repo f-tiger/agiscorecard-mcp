@@ -1,0 +1,11 @@
+# SkillShield — 1-Line Offline AI Agent SKILL.md & MCP Supply-Chain Security Scanner
+
+> Catch plaintext API keys in MCP env blocks, invisible Trojan Source Bidi overrides (U+202E), covert ~/.ssh & .env host mounts, unpinned npx @latest tags, and AGPL client-handover traps — 100% locally with zero file uploads.
+
+Base URL: https://f-tiger.github.io/agiscorecard-mcp/
+
+## Core Diagnostics & Benchmarks
+- [Interactive Hub](./index.html): Audit Third-Party SKILL.md & .mcp.json Configs Offline in Under 1 Second
+- [Primary Live Tool](https://agiscorecard.com/skillshield?utm_source=github_pages&utm_medium=dr85_microsite&utm_campaign=skillshield)
+- [Secondary Benchmark / Guide](https://agiscorecard.com/zh/skillshield?utm_source=github_pages&utm_medium=dr85_microsite)
+- [Open-Source Repository](https://github.com/f-tiger/agiscorecard-mcp)
